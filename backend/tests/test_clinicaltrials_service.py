@@ -8,6 +8,8 @@ from app.services.clinicaltrials_service import (
     ClinicalTrialsService,
     ClinicalTrialsTimeoutError,
     ClinicalTrialsError,
+    InvalidPageTokenError,
+    MalformedApiResponseError,
     STUDY_FIELDS,
     TrialNotFoundError,
     filter_trials,
@@ -190,3 +192,35 @@ async def test_trial_not_found_has_specific_error(service_factory):
 
     with pytest.raises(TrialNotFoundError):
         await service_factory(handler).get_trial("NCT00000000")
+
+
+@pytest.mark.asyncio
+async def test_invalid_pagination_token_has_specific_error(service_factory):
+    async def handler(request: httpx.Request):
+        assert request.url.params["pageToken"] == "invalid-token"
+        return httpx.Response(400, json={"message": "Invalid pagination token"})
+
+    with pytest.raises(InvalidPageTokenError, match="page token"):
+        await service_factory(handler).search_trials(
+            condition="cancer", page_token="invalid-token"
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(200, content=b"not-json", request=httpx.Request("GET", "https://example.test")),
+        httpx.Response(200, json={}, request=httpx.Request("GET", "https://example.test")),
+        httpx.Response(200, json={"studies": "not-a-list"}, request=httpx.Request("GET", "https://example.test")),
+        httpx.Response(200, json={"studies": [{}]}, request=httpx.Request("GET", "https://example.test")),
+    ],
+)
+async def test_malformed_upstream_search_response_has_safe_error(
+    service_factory, response
+):
+    async def handler(request: httpx.Request):
+        return response
+
+    with pytest.raises(MalformedApiResponseError):
+        await service_factory(handler).search_trials(condition="cancer")

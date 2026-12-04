@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from datetime import date, datetime, timezone
 from typing import Annotated
@@ -21,6 +22,7 @@ from app.services.clinicaltrials_service import (
 
 router = APIRouter(prefix="/api/trials", tags=["trials"])
 NCT_PATTERN = re.compile(r"^NCT\d{8}$")
+logger = logging.getLogger(__name__)
 
 
 def get_clinicaltrials_service(
@@ -117,6 +119,11 @@ def _persist_trial(db: Session, trial: Trial) -> None:
     try:
         upsert_trial(db, trial)
     except SQLAlchemyError as exc:
+        logger.error(
+            "Database operation failed while storing trial %s (error type: %s).",
+            trial.nct_id,
+            type(exc).__name__,
+        )
         db.rollback()
         raise _database_exception() from exc
 
@@ -172,7 +179,11 @@ async def integration_health(
     upstream_ok = True
     try:
         db.execute(text("SELECT 1"))
-    except SQLAlchemyError:
+    except SQLAlchemyError as exc:
+        logger.error(
+            "Database health check failed (error type: %s).",
+            type(exc).__name__,
+        )
         database_ok = False
     try:
         await service.health()

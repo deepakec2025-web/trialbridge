@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.trials import router as trials_router
 from app.db.base import Base
@@ -8,9 +11,26 @@ from app.db.database import engine
 from app.models import Trial  # noqa: F401
 
 
+logger = logging.getLogger(__name__)
+
+
+def initialize_database(bind: Engine) -> None:
+    try:
+        Base.metadata.create_all(bind=bind)
+    except SQLAlchemyError as exc:
+        logger.error(
+            "Database initialization failed; the application cannot start "
+            "(error type: %s). Check DATABASE_URL and database availability.",
+            type(exc).__name__,
+        )
+        raise RuntimeError(
+            "Database initialization failed. Check database availability and configuration."
+        ) from None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    initialize_database(engine)
     yield
 
 

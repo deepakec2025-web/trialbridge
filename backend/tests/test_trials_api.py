@@ -3,6 +3,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -14,7 +15,11 @@ from app.models.trial import Trial as TrialRecord
 from app.schemas.trial_schema import Trial
 from app.services.clinicaltrials_service import (
     ClinicalTrialsService,
+    ClinicalTrialsError,
     ClinicalTrialsTimeoutError,
+    InvalidPageTokenError,
+    MalformedApiResponseError,
+    TrialNotFoundError,
     transform_study,
 )
 
@@ -164,3 +169,112 @@ def test_upstream_timeout_maps_to_gateway_timeout(client):
     response = test_client.get("/api/trials/NCT12345678")
     assert response.status_code == 504
     assert response.json()["detail"]["code"] == "clinicaltrials_timeout"
+
+
+@pytest.mark.parametrize(
+    "error, expected_status, expected_code",
+    [
+        (
+            TrialNotFoundError("The requested trial was not found."),
+            404,
+            "trial_not_found",
+        ),
+        (
+            ClinicalTrialsError("ClinicalTrials.gov is currently unavailable."),
+            502,
+            "clinicaltrials_error",
+        ),
+        (
+            MalformedApiResponseError(
+                "ClinicalTrials.gov returned an unexpected response shape."
+            ),
+            502,
+            "malformed_api_response",
+        ),
+    ],
+)
+def test_upstream_detail_failures_have_safe_api_responses(
+    client, error, expected_status, expected_code
+):
+    test_client, _, _ = client
+
+    class FailingService(StubService):
+        async def get_trial(self, nct_id: str) -> Trial:
+            raise error
+
+    app.dependency_overrides[get_clinicaltrials_service] = lambda: FailingService([])
+    response = test_client.get("/api/trials/NCT12345678")
+    assert response.status_code == expected_status
+    assert response.json()["detail"]["code"] == expected_code
+    assert "traceback" not in response.text.lower()
+
+
+def test_invalid_pagination_token_maps_to_bad_request(client):
+    test_client, _, _ = client
+
+    class FailingService(StubService):
+        async def search_trials(self, **kwargs):
+            raise InvalidPageTokenError(
+                "ClinicalTrials.gov rejected the request; check the page token."
+            )
+
+    app.dependency_overrides[get_clinicaltrials_service] = lambda: FailingService([])
+    response = test_client.get(
+        "/api/trials/search",
+        params={"condition": "cancer", "page_token": "invalid"},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "invalid_page_token"
+
+
+def test_database_failure_returns_generic_safe_response(client):
+    test_client, _, _ = client
+    password = "database-super-secret"
+
+    class FailingDatabase:
+        def query(self, model):
+            raise OperationalError(
+                "SELECT 1",
+                {},
+                Exception(f"connection failed password={password}"),
+            )
+
+        def rollback(self):
+            return None
+
+    def override_db():
+        yield FailingDatabase()
+
+    app.dependency_overrides[get_db] = override_db
+    response = test_client.get("/api/trials/NCT12345678")
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": {
+            "code": "database_unavailable",
+            "message": "The TrialBridge database is unavailable.",
+        }
+    }
+    assert password not in response.text
+
+
+def test_database_health_failure_is_reported_without_secret(client):
+    test_client, _, _ = client
+    password = "health-super-secret"
+
+    class FailingHealthDatabase:
+        def execute(self, statement):
+            raise OperationalError(
+                "SELECT 1",
+                {},
+                Exception(f"connection failed password={password}"),
+            )
+
+    def override_db():
+        yield FailingHealthDatabase()
+
+    app.dependency_overrides[get_db] = override_db
+    response = test_client.get("/api/trials/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "degraded"
+    assert response.json()["database"] == "unavailable"
+    assert password not in response.text
