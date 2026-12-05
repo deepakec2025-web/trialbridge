@@ -3,8 +3,12 @@ from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.core.config import Settings
+from app.db.base import Base
 from app.services.clinicaltrials_service import ClinicalTrialsService
 
 
@@ -101,3 +105,19 @@ def current_study() -> dict[str, Any]:
 @pytest.fixture
 def copy_study():
     return lambda study: deepcopy(study)
+
+
+@pytest.fixture
+def db_session():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    db = factory()
+    yield db, factory
+    db.close()
+    Base.metadata.drop_all(engine)
+    engine.dispose()

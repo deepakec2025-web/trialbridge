@@ -115,9 +115,9 @@ def _database_exception() -> HTTPException:
     )
 
 
-def _persist_trial(db: Session, trial: Trial) -> None:
+def _persist_trial(db: Session, trial: Trial) -> TrialRecord:
     try:
-        upsert_trial(db, trial)
+        return upsert_trial(db, trial)
     except SQLAlchemyError as exc:
         logger.error(
             "Database operation failed while storing trial %s (error type: %s).",

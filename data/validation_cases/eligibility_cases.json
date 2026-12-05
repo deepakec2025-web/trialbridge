@@ -1,0 +1,116 @@
+[
+  {
+    "id": "simple_age",
+    "text": "Inclusion Criteria:\n1. Participant is 18 years or older.",
+    "expected_type": "INCLUSION",
+    "expected_category": "AGE"
+  },
+  {
+    "id": "diagnosis_requirement",
+    "text": "Inclusion Criteria:\n1. Diagnosis of Type 2 Diabetes Mellitus.",
+    "expected_type": "INCLUSION",
+    "expected_category": "DIAGNOSIS"
+  },
+  {
+    "id": "hba1c_range",
+    "text": "Inclusion Criteria:\nHbA1c between 7% and 10%.",
+    "expected_type": "INCLUSION",
+    "expected_category": "LABORATORY"
+  },
+  {
+    "id": "creatinine_clearance",
+    "text": "Inclusion Criteria:\nCreatinine clearance less than 30 mL/min.",
+    "expected_type": "INCLUSION",
+    "expected_category": "ORGAN_FUNCTION"
+  },
+  {
+    "id": "bmi_threshold",
+    "text": "Inclusion Criteria:\nBody mass index of at least 18.5 kg/m2.",
+    "expected_type": "INCLUSION",
+    "expected_category": "BODY_MEASUREMENTS"
+  },
+  {
+    "id": "pregnancy_exclusion",
+    "text": "Exclusion Criteria:\nPregnant participants.",
+    "expected_type": "EXCLUSION",
+    "expected_category": "PREGNANCY"
+  },
+  {
+    "id": "breastfeeding_exclusion",
+    "text": "Exclusion Criteria:\nBreastfeeding participants.",
+    "expected_type": "EXCLUSION",
+    "expected_category": "BREASTFEEDING"
+  },
+  {
+    "id": "multiple_inclusion",
+    "text": "Inclusion Criteria:\n1. Age >= 18 years.\n2. Diagnosis of T2DM.",
+    "expected_count": 2
+  },
+  {
+    "id": "multiple_exclusion",
+    "text": "Exclusion Criteria:\n- Pregnant.\n* Current breastfeeding.",
+    "expected_count": 2
+  },
+  {
+    "id": "and_condition",
+    "text": "Inclusion Criteria:\nAge >= 18 years AND BMI >= 18.5 kg/m2.",
+    "expected_relationship": "AND",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "or_condition",
+    "text": "Exclusion Criteria:\nRenal impairment OR hepatic impairment.",
+    "expected_relationship": "OR",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "nested_condition",
+    "text": "Inclusion Criteria:\nAge >= 18 years AND (BMI >= 18.5 kg/m2 OR body weight >= 40 kg).",
+    "expected_relationship": "UNKNOWN",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "missing_headings",
+    "text": "Participants must be 18 years or older.",
+    "expected_type": "UNKNOWN",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "ambiguous_renal_function",
+    "text": "Inclusion Criteria:\nPatients with adequate renal function.",
+    "expected_category": "ORGAN_FUNCTION",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "missing_laboratory_unit",
+    "text": "Inclusion Criteria:\nHbA1c >= 7.",
+    "expected_category": "LABORATORY",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "unsupported_terminology",
+    "text": "Inclusion Criteria:\nPresence of zeta constellation syndrome.",
+    "expected_category": "OTHER",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "empty_text",
+    "text": "",
+    "raises": "ValueError"
+  },
+  {
+    "id": "unusual_formatting",
+    "text": "  INCLUSION   CRITERIA:  \r\nA.  Age >= 18 years \r\n  EXCLUSION CRITERIA : \r\n- Pregnant",
+    "expected_count": 2
+  },
+  {
+    "id": "duplicate_criteria",
+    "text": "Inclusion Criteria:\n1. Age >= 18 years.\n2. Age >= 18 years.",
+    "expected_review": "NEEDS_REVIEW"
+  },
+  {
+    "id": "washout_period",
+    "text": "Exclusion Criteria:\nPrior treatment within the 30-day washout period.",
+    "expected_review": "NEEDS_REVIEW"
+  }
+]

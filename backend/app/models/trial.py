@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 from typing import Any
 
 from sqlalchemy import JSON, Date, DateTime, Index, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
@@ -47,4 +47,9 @@ class Trial(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
+    )
+    eligibility_extractions: Mapped[list["EligibilityExtraction"]] = relationship(
+        back_populates="trial",
+        cascade="all, delete-orphan",
+        order_by="EligibilityExtraction.extraction_timestamp",
     )

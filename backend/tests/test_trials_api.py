@@ -2,10 +2,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.orm import Session
 
 from app.api.trials import get_clinicaltrials_service
 from app.db.base import Base
@@ -53,22 +51,6 @@ class StubService:
 
     async def health(self) -> bool:
         return True
-
-
-@pytest.fixture
-def db_session():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(engine)
-    factory = sessionmaker(bind=engine, expire_on_commit=False)
-    db = factory()
-    yield db, factory
-    db.close()
-    Base.metadata.drop_all(engine)
-    engine.dispose()
 
 
 @pytest.fixture
