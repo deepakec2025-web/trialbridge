@@ -23,6 +23,21 @@ historical criterion-level results through the `/api/matching` API without
 calculating an eligibility score. See
 [Module 4 documentation](docs/explainable_patient_matching.md).
 
+Module 5 adds remote pre-screening questionnaires, versioned simulated
+responses, deterministic consistency assessments, and controlled recruitment
+workflow tracking through the `/api/prescreening` and `/api/recruitment` APIs.
+It uses only Module 3 synthetic profiles and never sends invitations, obtains
+consent, or establishes clinical eligibility. See
+[remote pre-screening](docs/remote_prescreening.md),
+[recruitment tracking](docs/recruitment_tracking.md), and the
+[Module 5 data dictionary](docs/prescreening_data_dictionary.md).
+
+The complete implemented workflow is trial discovery, eligibility extraction,
+synthetic profile generation, deterministic matching, questionnaire
+pre-screening, consistency assessment, and simulated recruitment tracking.
+Every stage retains source versions and requires human review for ambiguous or
+complex information.
+
 **Synthetic data warning:** Synthetic data for research and software testing
 only. Not real patient information. The illustrative distributions are not
 real-world epidemiological estimates.
@@ -31,3 +46,8 @@ real-world epidemiological estimates.
 research support using synthetic patient data. Matching results are not final
 eligibility decisions and must not be used for actual patient recruitment or
 clinical decision-making.
+
+**Pre-screening and recruitment warning:** All Module 5 responses and workflow
+statuses are simulated. TrialBridge does not provide medical advice, obtain
+informed consent, send communications, establish clinical trial eligibility,
+or perform actual patient recruitment.

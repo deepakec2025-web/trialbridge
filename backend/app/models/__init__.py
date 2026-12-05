@@ -4,6 +4,19 @@ from app.models.matching import (
     MatchingRun,
     PatientMatchingResult,
 )
+from app.models.prescreening import (
+    PrescreeningAssessment,
+    PrescreeningAssessmentResult,
+    PrescreeningQuestion,
+    PrescreeningQuestionnaire,
+    PrescreeningResponse,
+    PrescreeningResponseHistory,
+)
+from app.models.recruitment import (
+    RecruitmentStatusHistory,
+    RecruitmentTrackingRecord,
+    ResearchReviewerNote,
+)
 from app.models.synthetic import (
     SyntheticCohort,
     SyntheticDiagnosis,
@@ -19,6 +32,15 @@ __all__ = [
     "CriterionMatchingResult",
     "MatchingRun",
     "PatientMatchingResult",
+    "PrescreeningAssessment",
+    "PrescreeningAssessmentResult",
+    "PrescreeningQuestion",
+    "PrescreeningQuestionnaire",
+    "PrescreeningResponse",
+    "PrescreeningResponseHistory",
+    "RecruitmentStatusHistory",
+    "RecruitmentTrackingRecord",
+    "ResearchReviewerNote",
     "SyntheticCohort",
     "SyntheticDiagnosis",
     "SyntheticLaboratoryMeasurement",

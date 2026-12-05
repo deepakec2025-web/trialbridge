@@ -261,3 +261,55 @@ def matching_records(db_session):
         "patients": profiles,
         "db": db,
     }
+
+
+@pytest.fixture
+def module5_records(matching_records):
+    from app.services.matching_service import MatchingService
+    from app.services.prescreening_assessment_service import (
+        PrescreeningAssessmentService,
+    )
+    from app.services.questionnaire_generation_service import (
+        QuestionnaireGenerationService,
+    )
+
+    patient = matching_records["patients"][0]
+    run = MatchingService(matching_records["db"]).run_matching(
+        "NCT12345678", 1, [patient.patient_id]
+    )
+    questionnaire_service = QuestionnaireGenerationService(matching_records["db"])
+    questionnaire = questionnaire_service.generate(
+        nct_id="NCT12345678",
+        synthetic_patient_id=patient.patient_id,
+        matching_run_id=run.id,
+        extraction_version=1,
+        new_version=False,
+    )
+    assessment = PrescreeningAssessmentService(matching_records["db"]).assess(
+        questionnaire.id
+    )
+    return {
+        **matching_records,
+        "run": run,
+        "patient": patient,
+        "questionnaire": questionnaire,
+        "assessment": assessment,
+    }
+
+
+@pytest.fixture
+def module5_client(module5_records):
+    from fastapi.testclient import TestClient
+
+    from app.db.database import get_db
+    from app.main import app
+
+    db = module5_records["db"]
+
+    def override_db():
+        yield db
+
+    app.dependency_overrides[get_db] = override_db
+    with TestClient(app) as client:
+        yield client, module5_records
+    app.dependency_overrides.clear()
