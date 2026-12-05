@@ -45,10 +45,31 @@ source and rule versions. See the
 [data dictionary](docs/study_intelligence_data_dictionary.md), and
 [validation report](docs/module6_validation_report.md).
 
+Module 7 adds deterministic recruitment operations through the
+`/api/recruitment-operations` API. It combines the saved study, synthetic
+cohort, matching, pre-screening, simulated recruitment, and study-intelligence
+records into an auditable workspace, funnel, bottleneck analysis, review queue,
+action tracker, immutable snapshots, comparisons, and JSON report. See the
+[operations guide](docs/recruitment_operations.md),
+[funnel methodology](docs/recruitment_funnel_methodology.md),
+[bottleneck rules](docs/recruitment_bottleneck_rules.md),
+[reviewer workflow](docs/reviewer_workflow.md),
+[snapshot methodology](docs/recruitment_snapshot_methodology.md), and
+[Module 7 data dictionary](docs/module_7_data_dictionary.md).
+
+Example Module 7 requests:
+
+```http
+GET /api/recruitment-operations/studies/NCT12345678/workspace
+GET /api/recruitment-operations/studies/NCT12345678/funnel
+GET /api/recruitment-operations/studies/NCT12345678/report
+POST /api/recruitment-operations/studies/NCT12345678/snapshots
+```
+
 The complete implemented workflow is trial discovery, eligibility extraction,
 synthetic profile generation, deterministic matching, questionnaire
 pre-screening, consistency assessment, simulated recruitment tracking, and
-versioned study-intelligence analysis.
+versioned study-intelligence and recruitment-operations analysis.
 Every stage retains source versions and requires human review for ambiguous or
 complex information.
 
@@ -70,3 +91,8 @@ or perform actual patient recruitment.
 synthetic simulation records only. Its calculations are deterministic research
 support, are not clinically or scientifically validated, do not predict
 recruitment success, and must not be used for clinical decisions.
+
+**Recruitment operations warning:** Module 7 uses only fictional synthetic
+profiles and simulated workflow records. It never establishes eligibility,
+changes matching results, sends patient communications, provides medical
+advice, or automatically enrolls or rejects anyone.

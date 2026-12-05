@@ -17,6 +17,16 @@ from app.models.recruitment import (
     RecruitmentTrackingRecord,
     ResearchReviewerNote,
 )
+from app.models.recruitment_operations import (
+    RecruitmentAction,
+    RecruitmentActionHistory,
+    RecruitmentBottleneckAnalysis,
+    RecruitmentBottleneckResult,
+    RecruitmentReviewHistory,
+    RecruitmentReviewQueueItem,
+    RecruitmentSnapshotComparison,
+    RecruitmentWorkspaceSnapshot,
+)
 from app.models.synthetic import (
     SyntheticCohort,
     SyntheticDiagnosis,
@@ -53,6 +63,14 @@ __all__ = [
     "RecruitmentStatusHistory",
     "RecruitmentTrackingRecord",
     "ResearchReviewerNote",
+    "RecruitmentAction",
+    "RecruitmentActionHistory",
+    "RecruitmentBottleneckAnalysis",
+    "RecruitmentBottleneckResult",
+    "RecruitmentReviewHistory",
+    "RecruitmentReviewQueueItem",
+    "RecruitmentSnapshotComparison",
+    "RecruitmentWorkspaceSnapshot",
     "SyntheticCohort",
     "SyntheticDiagnosis",
     "SyntheticLaboratoryMeasurement",

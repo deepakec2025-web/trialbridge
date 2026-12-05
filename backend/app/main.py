@@ -9,6 +9,7 @@ from app.api.criteria import router as criteria_router
 from app.api.matching import router as matching_router
 from app.api.prescreening import router as prescreening_router
 from app.api.recruitment import router as recruitment_router
+from app.api.recruitment_operations import router as recruitment_operations_router
 from app.api.synthetic import router as synthetic_router
 from app.api.trials import router as trials_router
 from app.api.study_intelligence import router as study_intelligence_router
@@ -36,6 +37,14 @@ from app.models import (  # noqa: F401
     ProtocolStressTestResult,
     StudyIntelligenceInsight,
     StudyIntelligenceAnalysisSnapshot,
+    RecruitmentAction,
+    RecruitmentActionHistory,
+    RecruitmentBottleneckAnalysis,
+    RecruitmentBottleneckResult,
+    RecruitmentReviewHistory,
+    RecruitmentReviewQueueItem,
+    RecruitmentSnapshotComparison,
+    RecruitmentWorkspaceSnapshot,
 )
 
 
@@ -75,11 +84,12 @@ app.include_router(matching_router)
 app.include_router(prescreening_router)
 app.include_router(recruitment_router)
 app.include_router(study_intelligence_router)
+app.include_router(recruitment_operations_router)
 
 
 @app.get("/", include_in_schema=False)
 async def root() -> dict[str, str]:
     return {
         "service": "TrialBridge",
-        "module": "study-intelligence",
+        "module": "recruitment-operations",
     }
