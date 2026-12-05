@@ -1,4 +1,9 @@
 from app.models.criteria import EligibilityCriterion, EligibilityExtraction
+from app.models.matching import (
+    CriterionMatchingResult,
+    MatchingRun,
+    PatientMatchingResult,
+)
 from app.models.synthetic import (
     SyntheticCohort,
     SyntheticDiagnosis,
@@ -11,6 +16,9 @@ from app.models.trial import Trial
 __all__ = [
     "EligibilityCriterion",
     "EligibilityExtraction",
+    "CriterionMatchingResult",
+    "MatchingRun",
+    "PatientMatchingResult",
     "SyntheticCohort",
     "SyntheticDiagnosis",
     "SyntheticLaboratoryMeasurement",

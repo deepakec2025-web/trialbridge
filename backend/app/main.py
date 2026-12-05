@@ -6,6 +6,7 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.criteria import router as criteria_router
+from app.api.matching import router as matching_router
 from app.api.synthetic import router as synthetic_router
 from app.api.trials import router as trials_router
 from app.db.base import Base
@@ -13,6 +14,9 @@ from app.db.database import engine
 from app.models import (  # noqa: F401
     EligibilityCriterion,
     EligibilityExtraction,
+    CriterionMatchingResult,
+    MatchingRun,
+    PatientMatchingResult,
     SyntheticCohort,
     SyntheticDiagnosis,
     SyntheticLaboratoryMeasurement,
@@ -54,8 +58,9 @@ app = FastAPI(
 app.include_router(trials_router)
 app.include_router(criteria_router)
 app.include_router(synthetic_router)
+app.include_router(matching_router)
 
 
 @app.get("/", include_in_schema=False)
 async def root() -> dict[str, str]:
-    return {"service": "TrialBridge", "module": "synthetic-patient-laboratory"}
+    return {"service": "TrialBridge", "module": "explainable-patient-matching"}

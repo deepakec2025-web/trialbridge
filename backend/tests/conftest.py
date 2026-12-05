@@ -1,4 +1,5 @@
 from copy import deepcopy
+from datetime import date, datetime, timezone
 from typing import Any
 
 import httpx
@@ -121,3 +122,142 @@ def db_session():
     db.close()
     Base.metadata.drop_all(engine)
     engine.dispose()
+
+
+@pytest.fixture
+def matching_records(db_session):
+    from app.models.criteria import EligibilityCriterion, EligibilityExtraction
+    from app.models.synthetic import (
+        SyntheticCohort,
+        SyntheticLaboratoryMeasurement,
+        SyntheticPatientProfile,
+    )
+    from app.models.trial import Trial
+
+    db, _ = db_session
+    trial = Trial(
+        nct_id="NCT12345678",
+        brief_title="Matching test trial",
+        conditions=["Diabetes"],
+        study_phase=["PHASE2"],
+        interventions=[],
+        study_locations=[],
+        original_raw_api_response={},
+        last_update_date=date.today(),
+    )
+    db.add(trial)
+    db.flush()
+    extraction = EligibilityExtraction(
+        trial_id=trial.id,
+        nct_id=trial.nct_id,
+        original_eligibility_text="Inclusion criteria",
+        extraction_version=1,
+        extraction_method="DETERMINISTIC_RULES",
+        inclusion_count=3,
+        exclusion_count=0,
+        needs_review_count=1,
+        extraction_status="COMPLETED",
+    )
+    extraction.criteria = [
+        EligibilityCriterion(
+            nct_id=trial.nct_id,
+            sequence=1,
+            criterion_type="INCLUSION",
+            category="AGE",
+            original_text="Age >= 18 years",
+            normalized_text="Age >= 18 years",
+            extracted_value=18,
+            operator=">=",
+            unit="years",
+            logical_relationship="UNKNOWN",
+            confidence=0.95,
+            review_status="AUTO_EXTRACTED",
+            extraction_method="DETERMINISTIC_RULES",
+            extraction_version=1,
+        ),
+        EligibilityCriterion(
+            nct_id=trial.nct_id,
+            sequence=2,
+            criterion_type="INCLUSION",
+            category="LABORATORY",
+            original_text="HbA1c >= 7%",
+            normalized_text="HbA1c >= 7%",
+            extracted_value=7,
+            operator=">=",
+            unit="%",
+            clinical_concept="Glycated Hemoglobin",
+            logical_relationship="UNKNOWN",
+            confidence=0.9,
+            review_status="AUTO_EXTRACTED",
+            extraction_method="DETERMINISTIC_RULES",
+            extraction_version=1,
+        ),
+        EligibilityCriterion(
+            nct_id=trial.nct_id,
+            sequence=3,
+            criterion_type="INCLUSION",
+            category="ORGAN_FUNCTION",
+            original_text="Adequate renal function",
+            normalized_text="Adequate renal function",
+            logical_relationship="UNKNOWN",
+            confidence=0.3,
+            review_status="NEEDS_REVIEW",
+            review_reason="Ambiguous clinical wording requires human interpretation.",
+            extraction_method="DETERMINISTIC_RULES",
+            extraction_version=1,
+        ),
+    ]
+    db.add(extraction)
+    cohort = SyntheticCohort(
+        cohort_id="SYN-COHORT-MATCHING",
+        scenario="T2DM",
+        profile_type="COMPLETE",
+        requested_patient_count=2,
+        generated_patient_count=2,
+        random_seed=7,
+        generator_version="1.0",
+        generation_configuration_version="1.0",
+        generation_configuration={"include_missing_values": False},
+        validation_summary={"is_valid": True, "errors": [], "warnings": []},
+        is_synthetic=True,
+    )
+    profiles = []
+    for index, age in enumerate((25, 17), start=1):
+        profile = SyntheticPatientProfile(
+            patient_id=f"SYN-PAT-MATCH-{index}",
+            cohort_id=cohort.cohort_id,
+            profile_type="COMPLETE",
+            age=age,
+            sex_recorded="UNSPECIFIED",
+            gender_identity="UNSPECIFIED",
+            broad_region="EUROPE",
+            is_synthetic=True,
+            generated_at=datetime.now(timezone.utc),
+            generator_version="1.0",
+            generation_configuration_version="1.0",
+            random_seed=7,
+            anthropometrics={},
+            medical_history={},
+            field_provenance={},
+            data_completeness="COMPLETE",
+        )
+        profile.laboratory_measurements = [
+            SyntheticLaboratoryMeasurement(
+                parameter="HbA1c",
+                value=8.2,
+                unit="%",
+                is_missing=False,
+                provenance={"synthetic_only": True},
+            )
+        ]
+        profiles.append(profile)
+    cohort.patients = profiles
+    db.add(cohort)
+    db.commit()
+    return {
+        "trial": trial,
+        "extraction": extraction,
+        "cohort": cohort,
+        "patients": profiles,
+        "db": db,
+    }

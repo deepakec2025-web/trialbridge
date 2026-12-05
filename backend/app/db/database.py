@@ -1,6 +1,6 @@
 from collections.abc import Generator
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -21,12 +21,20 @@ def create_database_engine(settings: Settings) -> Engine:
     else:
         raise ValueError("DATABASE_URL must use SQLite or PostgreSQL.")
 
-    return create_engine(
+    engine = create_engine(
         database_url,
         pool_pre_ping=True,
         pool_recycle=1800,
         connect_args=connect_args,
     )
+    if url.drivername == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_sqlite_foreign_keys(dbapi_connection, _connection_record) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+    return engine
 
 
 settings = get_settings()
