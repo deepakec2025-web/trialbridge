@@ -25,6 +25,18 @@ from app.models.synthetic import (
     SyntheticPatientProfile,
 )
 from app.models.trial import Trial
+from app.models.study_intelligence import (
+    DiversityAnalysis,
+    DiversityCategoryResult,
+    ProtocolComplexityAnalysis,
+    ProtocolStressTestResult,
+    RecruitmentBarrierResult,
+    RecruitmentFeasibilityAnalysis,
+    SiteReadinessAssessment,
+    SiteReadinessProfile,
+    StudyIntelligenceAnalysisSnapshot,
+    StudyIntelligenceInsight,
+)
 
 __all__ = [
     "EligibilityCriterion",
@@ -47,4 +59,14 @@ __all__ = [
     "SyntheticMedication",
     "SyntheticPatientProfile",
     "Trial",
+    "DiversityAnalysis",
+    "DiversityCategoryResult",
+    "RecruitmentBarrierResult",
+    "RecruitmentFeasibilityAnalysis",
+    "SiteReadinessAssessment",
+    "SiteReadinessProfile",
+    "ProtocolComplexityAnalysis",
+    "ProtocolStressTestResult",
+    "StudyIntelligenceInsight",
+    "StudyIntelligenceAnalysisSnapshot",
 ]

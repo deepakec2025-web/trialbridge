@@ -313,3 +313,26 @@ def module5_client(module5_records):
     with TestClient(app) as client:
         yield client, module5_records
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def module6_records(module5_records):
+    return module5_records
+
+
+@pytest.fixture
+def module6_client(module6_records):
+    from fastapi.testclient import TestClient
+
+    from app.db.database import get_db
+    from app.main import app
+
+    db = module6_records["db"]
+
+    def override_db():
+        yield db
+
+    app.dependency_overrides[get_db] = override_db
+    with TestClient(app) as client:
+        yield client, module6_records
+    app.dependency_overrides.clear()

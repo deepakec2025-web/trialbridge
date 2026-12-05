@@ -11,6 +11,7 @@ from app.api.prescreening import router as prescreening_router
 from app.api.recruitment import router as recruitment_router
 from app.api.synthetic import router as synthetic_router
 from app.api.trials import router as trials_router
+from app.api.study_intelligence import router as study_intelligence_router
 from app.db.base import Base
 from app.db.database import engine
 from app.models import (  # noqa: F401
@@ -25,6 +26,16 @@ from app.models import (  # noqa: F401
     SyntheticMedication,
     SyntheticPatientProfile,
     Trial,
+    DiversityAnalysis,
+    DiversityCategoryResult,
+    RecruitmentFeasibilityAnalysis,
+    RecruitmentBarrierResult,
+    SiteReadinessProfile,
+    SiteReadinessAssessment,
+    ProtocolComplexityAnalysis,
+    ProtocolStressTestResult,
+    StudyIntelligenceInsight,
+    StudyIntelligenceAnalysisSnapshot,
 )
 
 
@@ -63,11 +74,12 @@ app.include_router(synthetic_router)
 app.include_router(matching_router)
 app.include_router(prescreening_router)
 app.include_router(recruitment_router)
+app.include_router(study_intelligence_router)
 
 
 @app.get("/", include_in_schema=False)
 async def root() -> dict[str, str]:
     return {
         "service": "TrialBridge",
-        "module": "remote-prescreening-and-recruitment-tracking",
+        "module": "study-intelligence",
     }

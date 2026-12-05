@@ -32,9 +32,23 @@ consent, or establishes clinical eligibility. See
 [recruitment tracking](docs/recruitment_tracking.md), and the
 [Module 5 data dictionary](docs/prescreening_data_dictionary.md).
 
+Module 6 adds explainable study intelligence through the
+`/api/study-intelligence` APIs. It calculates synthetic cohort diversity
+representation, descriptive recruitment feasibility, site-information
+readiness, protocol structural complexity, criterion stress tests,
+evidence-linked insights, and a study dashboard. All analyses retain their
+source and rule versions. See the
+[diversity analysis](docs/diversity_gap_analysis.md),
+[recruitment feasibility](docs/recruitment_feasibility_analysis.md),
+[site readiness](docs/site_readiness_assessment.md),
+[protocol complexity](docs/protocol_complexity_analysis.md),
+[data dictionary](docs/study_intelligence_data_dictionary.md), and
+[validation report](docs/module6_validation_report.md).
+
 The complete implemented workflow is trial discovery, eligibility extraction,
 synthetic profile generation, deterministic matching, questionnaire
-pre-screening, consistency assessment, and simulated recruitment tracking.
+pre-screening, consistency assessment, simulated recruitment tracking, and
+versioned study-intelligence analysis.
 Every stage retains source versions and requires human review for ambiguous or
 complex information.
 
@@ -51,3 +65,8 @@ clinical decision-making.
 statuses are simulated. TrialBridge does not provide medical advice, obtain
 informed consent, send communications, establish clinical trial eligibility,
 or perform actual patient recruitment.
+
+**Study intelligence warning:** Module 6 uses public trial information and
+synthetic simulation records only. Its calculations are deterministic research
+support, are not clinically or scientifically validated, do not predict
+recruitment success, and must not be used for clinical decisions.
