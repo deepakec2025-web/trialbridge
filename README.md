@@ -73,6 +73,68 @@ versioned study-intelligence and recruitment-operations analysis.
 Every stage retains source versions and requires human review for ambiguous or
 complex information.
 
+## Module 8 frontend
+
+Module 8 adds a complete Next.js App Router dashboard in `frontend/` with
+responsive navigation, reusable data states, Recharts visualizations, and
+working integrations for Modules 1–7. It includes trial discovery, eligibility
+review, synthetic cohorts, matching explanations, simulated pre-screening,
+recruitment operations, study intelligence, reports, and settings.
+
+Technology: Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, Recharts 3, and
+Lucide React. Frontend tests use Vitest and Testing Library.
+
+### Architecture and proxy
+
+The browser calls `NEXT_PUBLIC_API_BASE_URL`, defaulting to `/backend-api`.
+Next.js proxies that path to `BACKEND_API_URL`, defaulting to
+`http://localhost:8000`. This same-origin design avoids changing backend CORS
+rules and temporary Codespaces URLs are not committed.
+
+### Start the backend
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
+```
+
+### Start the frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:3000`, or the forwarded Codespaces port 3000 URL.
+
+### Validate
+
+```bash
+cd frontend
+npm run lint
+npm run typecheck
+npm test
+npm run build
+cd ..
+.venv/bin/pytest -q backend/tests
+git diff --check
+```
+
+Documentation:
+
+- [Frontend architecture](docs/frontend_architecture.md)
+- [Frontend setup](docs/frontend_setup.md)
+- [Frontend API integration](docs/frontend_api_integration.md)
+- [Frontend user guide](docs/frontend_user_guide.md)
+- [Frontend validation report](docs/frontend_validation_report.md)
+
+Known limitations: no authentication, no global saved-trial aggregate API, no
+PDF/Excel export, and no clinical or production-readiness validation. The UI is
+explicitly a synthetic-data demo.
+
 **Synthetic data warning:** Synthetic data for research and software testing
 only. Not real patient information. The illustrative distributions are not
 real-world epidemiological estimates.

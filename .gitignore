@@ -6,3 +6,6 @@ __pycache__/
 .coverage
 htmlcov/
 *.db
+frontend/.env.local
+frontend/.next/
+frontend/node_modules/
