@@ -16,6 +16,7 @@ from app.api.trials import (
     get_clinicaltrials_service,
 )
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.models.criteria import EligibilityCriterion, EligibilityExtraction
 from app.models.trial import Trial as TrialRecord
 from app.schemas.criteria_schema import (
@@ -37,7 +38,10 @@ from app.services.eligibility_extraction_service import (
 )
 
 
-router = APIRouter(tags=["eligibility-criteria"])
+router = APIRouter(
+    tags=["eligibility-criteria"],
+    dependencies=[Depends(require_application_access)],
+)
 logger = logging.getLogger(__name__)
 
 

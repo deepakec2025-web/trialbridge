@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.trials import _database_exception, _validate_nct_id
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.models.matching import (
     CriterionMatchingResult,
     MatchingRun,
@@ -34,7 +35,11 @@ from app.services.matching_service import (
 )
 
 
-router = APIRouter(prefix="/api/matching", tags=["patient-matching"])
+router = APIRouter(
+    prefix="/api/matching",
+    tags=["patient-matching"],
+    dependencies=[Depends(require_application_access)],
+)
 logger = logging.getLogger(__name__)
 OverallClassification = Literal[
     "POTENTIAL_MATCH",

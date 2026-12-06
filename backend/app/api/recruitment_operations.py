@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.trials import _database_exception, _validate_nct_id
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.schemas.recruitment_operations_schema import (
     ActionStatus,
     BottleneckAnalyzeRequest,
@@ -33,6 +34,7 @@ from app.services.recruitment_snapshot_service import RecruitmentSnapshotService
 router = APIRouter(
     prefix="/api/recruitment-operations",
     tags=["recruitment-operations"],
+    dependencies=[Depends(require_application_access)],
 )
 
 

@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.api.dependencies import require_application_access
 from app.db.database import get_db
 from app.models.trial import Trial as TrialRecord
 from app.schemas.trial_schema import EligibilityResponse, Trial, TrialSearchResponse
@@ -20,7 +21,11 @@ from app.services.clinicaltrials_service import (
 )
 
 
-router = APIRouter(prefix="/api/trials", tags=["trials"])
+router = APIRouter(
+    prefix="/api/trials",
+    tags=["trials"],
+    dependencies=[Depends(require_application_access)],
+)
 NCT_PATTERN = re.compile(r"^NCT\d{8}$")
 logger = logging.getLogger(__name__)
 

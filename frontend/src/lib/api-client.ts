@@ -1,5 +1,8 @@
 import type {
   Assessment,
+  AuditLog,
+  AuthSession,
+  AuthUser,
   Cohort,
   CriteriaExtraction,
   ExtractionHistory,
@@ -54,6 +57,7 @@ export async function apiRequest<T>(
         ...init.headers,
       },
       cache: "no-store",
+      credentials: "same-origin",
     });
   } catch {
     throw new ApiError(
@@ -81,8 +85,24 @@ const post = <T>(path: string, body: unknown = {}) =>
   apiRequest<T>(path, { method: "POST", body: JSON.stringify(body) });
 const patch = <T>(path: string, body: unknown) =>
   apiRequest<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+const del = <T>(path: string) =>
+  apiRequest<T>(path, { method: "DELETE" });
 
 export const api = {
+  auth: {
+    me: () => get<AuthUser>("/api/auth/me"),
+    logout: () => post<void>("/api/auth/logout"),
+    logoutAll: () => post<void>("/api/auth/logout-all"),
+    sessions: () => get<AuthSession[]>("/api/auth/sessions"),
+    revokeSession: (id: number) => del<void>(`/api/auth/sessions/${id}`),
+    users: () => get<AuthUser[]>("/api/users"),
+    updateRole: (id: number, role: AuthUser["role"]) =>
+      patch<AuthUser>(`/api/users/${id}/role`, { role }),
+    updateStatus: (id: number, account_status: AuthUser["account_status"]) =>
+      patch<AuthUser>(`/api/users/${id}/status`, { account_status }),
+    auditLogs: (page = 1) =>
+      get<Page<AuditLog>>(`/api/audit-logs?page=${page}&page_size=50`),
+  },
   health: () => get<{ status: string }>("/api/trials/health"),
   trials: {
     search: (params: {

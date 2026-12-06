@@ -1,4 +1,10 @@
 from app.models.criteria import EligibilityCriterion, EligibilityExtraction
+from app.models.auth import (
+    AuthenticationAuditLog,
+    OAuthLoginState,
+    User,
+    UserSession,
+)
 from app.models.matching import (
     CriterionMatchingResult,
     MatchingRun,
@@ -49,6 +55,10 @@ from app.models.study_intelligence import (
 )
 
 __all__ = [
+    "AuthenticationAuditLog",
+    "OAuthLoginState",
+    "User",
+    "UserSession",
     "EligibilityCriterion",
     "EligibilityExtraction",
     "CriterionMatchingResult",

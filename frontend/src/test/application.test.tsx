@@ -7,12 +7,25 @@ import MatchingPage from "@/app/matching/page";
 import ReportsPage from "@/app/reports/page";
 import PreScreeningPage from "@/app/pre-screening/page";
 import { AppShell } from "@/components/app-shell";
+import { AuthProvider } from "@/lib/auth-context";
 import { Badge, EmptyState, ErrorState, LoadingState } from "@/components/ui";
 import { renderWithStudy, jsonResponse } from "@/test/helpers";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn() }),
 }));
+
+const testUser = {
+  id: 1,
+  email: "researcher@example.test",
+  display_name: "Test Researcher",
+  provider: "google",
+  role: "RESEARCHER" as const,
+  account_status: "ACTIVE" as const,
+  created_at: "2026-01-01",
+  updated_at: "2026-01-01",
+};
 
 const trial = {
   nct_id: "NCT12345678",
@@ -65,7 +78,7 @@ describe("TrialBridge application", () => {
 
   it("renders the application navigation and safety messaging", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ status: "ok" }));
-    renderWithStudy(<AppShell><div>Dashboard content</div></AppShell>);
+    renderWithStudy(<AuthProvider initialUser={testUser}><AppShell><div>Dashboard content</div></AppShell></AuthProvider>);
 
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByText("Synthetic Patient Lab")).toBeInTheDocument();

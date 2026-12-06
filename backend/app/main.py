@@ -1,11 +1,15 @@
 from contextlib import asynccontextmanager
 import logging
+import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.criteria import router as criteria_router
+from app.api.auth import router as auth_router
+from app.api.audit import router as audit_router
+from app.api.users import router as users_router
 from app.api.matching import router as matching_router
 from app.api.prescreening import router as prescreening_router
 from app.api.recruitment import router as recruitment_router
@@ -14,6 +18,7 @@ from app.api.synthetic import router as synthetic_router
 from app.api.trials import router as trials_router
 from app.api.study_intelligence import router as study_intelligence_router
 from app.db.base import Base
+from app.core.config import get_settings
 from app.db.database import engine
 from app.models import (  # noqa: F401
     EligibilityCriterion,
@@ -45,6 +50,10 @@ from app.models import (  # noqa: F401
     RecruitmentReviewQueueItem,
     RecruitmentSnapshotComparison,
     RecruitmentWorkspaceSnapshot,
+    AuthenticationAuditLog,
+    OAuthLoginState,
+    User,
+    UserSession,
 )
 
 
@@ -67,6 +76,8 @@ def initialize_database(bind: Engine) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = app.state.settings
+    settings.validate_authentication_for_startup()
     initialize_database(engine)
     yield
 
@@ -77,6 +88,23 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.state.settings = get_settings()
+
+
+@app.middleware("http")
+async def correlation_middleware(request: Request, call_next):
+    correlation_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
+    if len(correlation_id) > 64:
+        correlation_id = str(uuid.uuid4())
+    request.state.correlation_id = correlation_id
+    response = await call_next(request)
+    response.headers["X-Correlation-ID"] = correlation_id
+    return response
+
+
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(audit_router)
 app.include_router(trials_router)
 app.include_router(criteria_router)
 app.include_router(synthetic_router)

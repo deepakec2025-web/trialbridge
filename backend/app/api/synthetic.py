@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.models.synthetic import (
     SyntheticCohort,
     SyntheticDiagnosis,
@@ -35,7 +36,11 @@ from app.services.synthetic_generation_service import (
 from app.services.synthetic_validation_service import SyntheticProfileValidator
 
 
-router = APIRouter(prefix="/api/synthetic", tags=["synthetic-patients"])
+router = APIRouter(
+    prefix="/api/synthetic",
+    tags=["synthetic-patients"],
+    dependencies=[Depends(require_application_access)],
+)
 logger = logging.getLogger(__name__)
 
 

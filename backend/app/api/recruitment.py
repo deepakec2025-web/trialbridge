@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.trials import _database_exception, _validate_nct_id
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.models.recruitment import (
     RecruitmentStatusHistory,
     RecruitmentTrackingRecord,
@@ -38,7 +39,11 @@ from app.services.recruitment_tracking_service import (
 )
 
 
-router = APIRouter(prefix="/api/recruitment", tags=["simulated-recruitment"])
+router = APIRouter(
+    prefix="/api/recruitment",
+    tags=["simulated-recruitment"],
+    dependencies=[Depends(require_application_access)],
+)
 
 
 def _recruitment_exception(exc: ValueError) -> HTTPException:

@@ -11,6 +11,26 @@ from sqlalchemy.pool import StaticPool
 from app.core.config import Settings
 from app.db.base import Base
 from app.services.clinicaltrials_service import ClinicalTrialsService
+from app.api.dependencies import get_current_user
+from app.models.auth import User
+
+
+@pytest.fixture(autouse=True)
+def authenticated_test_user():
+    from app.main import app
+
+    admin = User(
+        id=1,
+        email="test-admin@example.test",
+        display_name="Test Administrator",
+        provider="google",
+        provider_subject="test-admin",
+        role="ADMIN",
+        account_status="ACTIVE",
+    )
+    app.dependency_overrides[get_current_user] = lambda: admin
+    yield admin
+    app.dependency_overrides.pop(get_current_user, None)
 
 
 def study_payload(

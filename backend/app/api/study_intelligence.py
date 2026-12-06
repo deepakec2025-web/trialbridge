@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.trials import _database_exception, _validate_nct_id
 from app.db.database import get_db
+from app.api.dependencies import require_application_access
 from app.models.study_intelligence import (
     DiversityAnalysis,
     ProtocolComplexityAnalysis,
@@ -33,7 +34,11 @@ from app.services.study_intelligence_service import (
 )
 
 
-router = APIRouter(prefix="/api/study-intelligence", tags=["study-intelligence"])
+router = APIRouter(
+    prefix="/api/study-intelligence",
+    tags=["study-intelligence"],
+    dependencies=[Depends(require_application_access)],
+)
 
 
 def _exception(exc: StudyIntelligenceValidationError) -> HTTPException:

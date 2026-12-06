@@ -84,6 +84,45 @@ recruitment operations, study intelligence, reports, and settings.
 Technology: Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, Recharts 3, and
 Lucide React. Frontend tests use Vitest and Testing Library.
 
+## Module 9 authentication
+
+Module 9 adds Google OpenID Connect, secure server-managed sessions, four roles,
+administrator-controlled activation, and security audit history. New verified
+identities start as `PENDING/VIEWER`; only the email explicitly configured in
+`INITIAL_ADMIN_EMAIL` can bootstrap the first administrator.
+
+Configure the backend values shown in `.env.example`, especially:
+
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REDIRECT_URI` and `FRONTEND_BASE_URL`
+- `SESSION_SECRET` (random, at least 32 characters in production)
+- `SESSION_COOKIE_SECURE=true` in production
+- `INITIAL_ADMIN_EMAIL` for one-time first-administrator setup
+
+Google credentials belong only in the FastAPI environment. Browser requests
+continue through the Next.js same-origin proxy, and no session token is stored
+in localStorage or exposed to JavaScript.
+
+The login workflow is: sign in with Google, wait for administrator activation
+if the account is new, then sign in again. See:
+
+- [Authentication architecture](docs/authentication_architecture.md)
+- [Google setup](docs/google_signin_setup.md)
+- [Role permissions](docs/role_permissions.md)
+- [Session security](docs/session_security.md)
+- [User management](docs/user_management.md)
+- [Audit logging](docs/audit_logging.md)
+
+Authentication tests use mocked identity-provider responses:
+
+```bash
+.venv/bin/pytest -q backend/tests/test_authentication.py
+```
+
+No live Google OAuth test has been claimed. `Base.metadata.create_all` does not
+provide migrations; production schema upgrades require a reviewed migration
+process.
+
 ### Architecture and proxy
 
 The browser calls `NEXT_PUBLIC_API_BASE_URL`, defaulting to `/backend-api`.
@@ -131,9 +170,10 @@ Documentation:
 - [Frontend user guide](docs/frontend_user_guide.md)
 - [Frontend validation report](docs/frontend_validation_report.md)
 
-Known limitations: no authentication, no global saved-trial aggregate API, no
-PDF/Excel export, and no clinical or production-readiness validation. The UI is
-explicitly a synthetic-data demo.
+Known limitations: no live Google credential validation in this environment, no
+database migration framework, no global saved-trial aggregate API, no PDF/Excel
+export, and no clinical or production-readiness validation. The UI is explicitly
+a synthetic-data demo.
 
 **Synthetic data warning:** Synthetic data for research and software testing
 only. Not real patient information. The illustrative distributions are not

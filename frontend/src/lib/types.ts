@@ -1,5 +1,50 @@
 export type JsonRecord = Record<string, unknown>;
 
+export type UserRole = "ADMIN" | "RESEARCHER" | "REVIEWER" | "VIEWER";
+export type AccountStatus =
+  | "PENDING"
+  | "ACTIVE"
+  | "SUSPENDED"
+  | "DEACTIVATED";
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  display_name: string;
+  picture_url?: string | null;
+  provider: string;
+  role: UserRole;
+  account_status: AccountStatus;
+  created_at: string;
+  updated_at: string;
+  last_login_at?: string | null;
+}
+
+export interface AuthSession {
+  id: number;
+  created_at: string;
+  expires_at: string;
+  last_activity_at: string;
+  revoked_at?: string | null;
+  current: boolean;
+}
+
+export interface AuditLog {
+  id: number;
+  actor?: {
+    id: number;
+    email: string;
+    display_name: string;
+  } | null;
+  action: string;
+  resource_type?: string | null;
+  resource_id?: string | null;
+  outcome: string;
+  timestamp: string;
+  correlation_id?: string | null;
+  safe_metadata: JsonRecord;
+}
+
 export interface Trial {
   nct_id: string;
   brief_title?: string | null;

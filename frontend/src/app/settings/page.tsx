@@ -3,6 +3,7 @@
 import { Database, ExternalLink, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { api, apiBaseUrl } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
 import {
   buttonClass,
   Card,
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui";
 
 export default function SettingsPage() {
+  const { user } = useAuth();
   const [status, setStatus] = useState<"idle" | "connected" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -30,10 +32,10 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Connection configuration and prototype safety information. TrialBridge does not contain an authentication module." />
+      <PageHeader title="Settings" description="Secure session profile, connection configuration, and prototype safety information." />
       <div className="grid gap-4 sm:grid-cols-3">
         <MetricCard label="Application version" value={process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0"} />
-        <MetricCard label="Mode" value="Demo" detail="No authentication or credentials" />
+        <MetricCard label="Access mode" value="Team" detail={`${user?.role ?? "Unknown"} role with server sessions`} />
         <MetricCard label="Data policy" value="Synthetic only" detail="No contact or EHR integration" />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
@@ -43,9 +45,9 @@ export default function SettingsPage() {
           {status === "connected" && <div className="mt-4"><SuccessMessage>Backend health endpoint responded successfully.</SuccessMessage></div>}
           {status === "error" && <div className="mt-4"><ErrorState message={error} /></div>}
         </Card>
-        <Card title="Demo identity" description="Existing demo actor convention only; this is not authentication.">
-          <div className="flex items-center gap-4"><div className="flex size-14 items-center justify-center rounded-full bg-slate-900 font-semibold text-white">DR</div><div><p className="font-semibold">Demo Researcher</p><p className="text-sm text-slate-500">Actor: SYSTEM_DEMO_REVIEWER</p></div></div>
-          <p className="mt-5 text-sm leading-6 text-slate-600">No password, login, access token, role enforcement, or user security is claimed by this frontend.</p>
+        <Card title="Authenticated profile" description="Identity returned by the verified backend session.">
+          <div className="flex items-center gap-4"><div className="flex size-14 items-center justify-center rounded-full bg-slate-900 font-semibold text-white">{user?.display_name.slice(0, 2).toUpperCase()}</div><div><p className="font-semibold">{user?.display_name}</p><p className="text-sm text-slate-500">{user?.email}</p></div></div>
+          <dl className="mt-5 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-slate-500">Role</dt><dd className="font-semibold">{user?.role}</dd></div><div><dt className="text-slate-500">Status</dt><dd className="font-semibold">{user?.account_status}</dd></div></dl>
         </Card>
         <Card title="Synthetic data safety" description="Mandatory prototype safeguards.">
           <ul className="space-y-3 text-sm text-slate-700"><li className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal-700" /> Synthetic profiles only; no real patient input fields.</li><li className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal-700" /> No EHR upload, email, SMS, WhatsApp, or patient contact controls.</li><li className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal-700" /> Matching is calculated only by the backend and never represented as final eligibility.</li><li className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-teal-700" /> Study intelligence is deterministic and requires human interpretation.</li></ul>
